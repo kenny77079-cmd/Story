@@ -1,5 +1,5 @@
 /* 安裝版的離線程式。同一個網域上還有別的遊戲，它們更新時會清掉所有 Cache，所以這裡改存在 IndexedDB */
-const V='1.3',F=['./','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask-512.png','icon-180.png','title.webp'];
+const V='1.3.1',F=['./','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask-512.png','icon-180.png','title.webp'];
 const db=()=>new Promise((r,j)=>{const q=indexedDB.open('rgstory_sw',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
 const tx=(m,f)=>db().then(d=>new Promise((r,j)=>{const t=d.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>{d.close();r(q&&q.result)};t.onerror=t.onabort=()=>{d.close();j(t.error)}}));
 const get=k=>tx('readonly',s=>s.get(k)).catch(()=>null),key=u=>{const p=new URL(u,self.registration.scope).pathname.slice(new URL(self.registration.scope).pathname.length);return p===''||p==='index.html'?'./':p};
