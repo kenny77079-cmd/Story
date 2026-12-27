@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>神域之門劇情版</title>
+<meta name="description" content="諸神黃昏已經發生過十次。你是第十一個阿斯克。單機故事版，下載一次，不用網路也能玩。">
+<meta property="og:title" content="神域之門劇情版"><meta property="og:description" content="諸神黃昏已經發生過十次。你是第十一個阿斯克。"><meta property="og:type" content="website"><meta property="og:url" content="https://kenny77079-cmd.github.io/Story/"><meta property="og:image" content="https://kenny77079-cmd.github.io/Story/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05070f">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="神域之門劇情版">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+html,body{margin:0;height:100%;background:#05070f;color:#f7e6bd;font-family:"Noto Serif TC","Songti TC",serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#bt{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9;background:#05070f}#bt.on{display:flex}
+#bt b{font-size:34px;letter-spacing:10px;padding-left:10px;text-shadow:0 2px 18px #b98a39a0}#bt .r{width:min(300px,70vw);height:8px;border-radius:4px;background:#1b2436;border:1px solid #e9bd6555;overflow:hidden}
+#bt i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b98428,#ffe08a)}#bm{font:14px/1.7 system-ui,sans-serif;color:#cdbb8a;text-align:center;padding:0 24px;white-space:pre-line;max-width:640px}
+#su{position:fixed;inset:0;display:none;overflow:auto;background:#05070f;-webkit-overflow-scrolling:touch}#su.on{display:block}
+#su .bg{position:fixed;inset:0 0 0 8vw;background:url(title.webp) 78% 50%/cover}#su .bg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05070ff0 0,#05070fc0 46%,#05070f30 78%,#05070f20 100%)}
+#su .in{position:relative;box-sizing:border-box;width:min(560px,100%);min-height:100%;padding:max(18px,env(safe-area-inset-top)) 22px 26px max(5vw,22px);display:flex;flex-direction:column;justify-content:center}
+#su h1{margin:0;font-size:clamp(36px,11vh,56px);line-height:1.15;letter-spacing:.12em;font-weight:900;color:#ffdf9a;text-shadow:0 3px 14px #000}#su h1 i{font-style:normal;font-size:.38em;letter-spacing:.2em;padding:.28em .3em .28em .5em;margin-left:.35em;border:1px solid #d9b36a88;border-radius:8px;vertical-align:.42em;background:#1a0f0a99}
+#su .s{margin:4px 0 14px 3px;color:#e5d3a4;font-size:15px;letter-spacing:.18em;text-shadow:0 2px 6px #000}
+/* 開機頁的樣式都要加 #su：遊戲也在同一頁，class 撞名會把遊戲的視窗弄歪 */
+#su .st{border:1px solid #6f86b455;border-radius:12px;background:#101a2ce6;padding:12px 14px;margin:0 0 10px}#su .st.do{border-color:#e9bd65;background:#3a1a12e6}#su .st.ok{border-color:#6f86b433;background:#0c1422e6}#su .st.ok h2{color:#cdbb8a}
+#su .st h2{margin:0 0 4px;font-size:18px;color:#ffe08a}#su .st p{margin:0 0 8px;font:14px/1.6 system-ui,sans-serif;color:#d9cba4}#su .st p:last-child{margin:0}
+#su .st button{appearance:none;border:1px solid #e9bd65;border-radius:10px;background:linear-gradient(180deg,#7a2a18,#4a150c);color:#ffe9b8;font:700 17px/1.2 "Noto Serif TC",serif;padding:12px 20px;min-height:48px}#su .st button:disabled{opacity:.5}
+#su .actions{display:flex;flex-wrap:wrap;gap:8px}#su .actions [hidden]{display:none}
+#su #b1{background:#191b2c}
+#su .pb{height:10px;border-radius:5px;background:#1b2436;border:1px solid #e9bd6555;overflow:hidden;margin:4px 0 8px}#su .pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b98428,#ffe08a)}
+@media (orientation:portrait){#su .bg{inset:0 0 auto 0;height:min(58vh,112vw);background-position:73% 50%}#su .bg:after{background:linear-gradient(0deg,#05070f 0,#05070f00 46%)}#su .in{justify-content:flex-end;width:100%}}
+#ub{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 28px);animation:ubi .35s ease-out}@keyframes ubi{from{opacity:0;transform:translateY(-16px)}}
+#ub .g{appearance:none;position:relative;overflow:hidden;min-height:46px;padding:10px 18px;border:1px solid #ffdf9a;border-radius:23px;background:linear-gradient(180deg,#8a3018,#54180d);color:#fff0c8;font:700 16px/1.3 system-ui,"Noto Sans TC",sans-serif;box-shadow:0 4px 18px #000a,0 0 0 0 #ffd98a88;animation:ubp 2.2s infinite;touch-action:manipulation}@keyframes ubp{60%,100%{box-shadow:0 4px 18px #000a,0 0 0 12px #ffd98a00}}
+#ub .g i{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffd98a40}#ub .g span{position:relative}#ub .g:active{filter:brightness(1.2)}#ub.up .g{animation:none}#ub.up .x{display:none}
+@media (max-width:720px){#ub .g{font-size:14px;padding:7px 14px;min-height:40px;border-radius:20px}}
+#ub .x{appearance:none;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #ffdf9a88;background:#000a;color:#ffe9b8;font:18px/1 system-ui;padding:0;touch-action:manipulation}
+</style></head><body>
+<div id="bt"><b>神域之門</b><div class="r"><i id="bb"></i></div><div id="bm"></div></div>
+<div id="su"><div class="bg"></div><div class="in"><h1>神域之門<i>劇情版</i></h1><div class="s">記得，不等於重來</div>
+<div class="st do" id="s1"><h2>開始遊玩</h2><p id="t1" role="status"></p><div class="pb" id="pb" hidden><i id="pi"></i></div><div class="actions"><button id="b4">連線遊玩</button><button id="b1">下載離線版</button><button id="b3" hidden>開始玩</button></div></div>
+<div class="st" id="s2"><h2>二　安裝到桌面</h2><p id="t2"></p><button id="b2" hidden>安裝到桌面</button></div></div></div>
+<script>
+/* 網頁版的開機程式：第一次把遊戲抓進手機，之後直接從手機讀，不用網路。有新版會在背景抓好，下次開啟才換 */
+(function(){'use strict';
+var W=window,D=document,S=W.__S={ver:1,web:1,boot0:Date.now(),urls:[],furls:[],bins:{},hp:{},B:new Map(),errs:[]};
+var $=function(i){return D.getElementById(i)},bb=$('bb'),bm=$('bm');
+S.fail=function(w,e){if(S.dead)return;S.dead=1;$('su').classList.remove('on');$('bt').classList.add('on');bm.textContent='沒有成功開啟，請把這個畫面截圖給我\n'+w+' | '+String(e&&(e.stack||e.message)||e).slice(0,400)+'\n'+navigator.userAgent.replace(/.*?(Android [\d.]+).*?(SamsungBrowser\/[\d.]+)?.*?(Chrome\/\d+).*/,'$1 $2 $3')};
+W.addEventListener('error',function(e){S.errs.push(String(e.message||e.type).slice(0,200));if(!S.up&&!S.setup&&e.message)S.fail('error',e.error||e.message)});
+/* 共用一條 IndexedDB 連線。資源的寫入成功後才記錄進度。 */
+var storageDB=null,storageOpening=null;
+function openStorage(){
+ if(storageDB)return Promise.resolve(storageDB);
+ if(storageOpening)return storageOpening;
+ storageOpening=new Promise(function(resolve){
+  var done=false,timeout=setTimeout(function(){finish(null)},4000);
+  function finish(db){
+   if(done){if(db)db.close();return}done=true;clearTimeout(timeout);
+   if(db){
+    var forget=function(){if(storageDB===db)storageDB=null;db.close()};
+    db.onversionchange=forget;db.onclose=forget;
+   }
+   resolve(db);
+  }
+  try{
+   var q=indexedDB.open('rgsolo',1);
+   q.onupgradeneeded=function(){q.result.createObjectStore('kv')};
+   q.onsuccess=function(){finish(q.result)};
+   q.onerror=q.onblocked=function(){finish(null)};
+  }catch(_){finish(null)}
+ }).then(function(db){storageOpening=null;storageDB=db;return db});
+ return storageOpening;
+}
+S.idb=function(cb){openStorage().then(cb)};
+S.kv=function(k,cb){S.idb(function(db){
+ if(!db)return cb(null);
+ try{
+  var q=db.transaction('kv').objectStore('kv').get(k);
+  q.onsuccess=function(){cb(q.result===undefined?null:q.result)};
+  q.onerror=function(){cb(null)};
+ }catch(_){cb(null)}
+})};
+var get=function(k){return new Promise(function(resolve){S.kv(k,resolve)})};
+function storageError(cause){
+ var e=new Error(cause&&cause.message||'瀏覽器無法寫入離線檔案');
+ e.name=cause&&cause.name||'StorageUnavailable';e.storage=true;
+ return e;
+}
+function putAll(entries){
+ return new Promise(function(resolve,reject){S.idb(function(db){
+  if(!db)return reject(storageError());
+  var tx,error;
+  try{
+   tx=db.transaction('kv','readwrite');
+   var store=tx.objectStore('kv');
+   tx.oncomplete=function(){resolve(true)};
+   tx.onerror=function(e){error=e.target.error||error};
+   tx.onabort=function(){reject(storageError(tx.error||error))};
+   entries.forEach(function(entry){
+    if(entry[1]===undefined)store.delete(entry[0]);else store.put(entry[1],entry[0]);
+   });
+  }catch(e){
+   if(tx)try{tx.abort()}catch(_){}
+   reject(storageError(e));
+  }
+ })});
+}
+function keys(){return new Promise(function(resolve){S.idb(function(db){
+ if(!db)return resolve([]);
+ try{
+  var request=db.transaction('kv').objectStore('kv').getAllKeys();
+  request.onsuccess=function(){resolve(request.result)};
+  request.onerror=function(){resolve([])};
+ }catch(_){resolve([])}
+})})}
+/* 舊版的 Blob 保留原鍵。瀏覽器若拒絕存 Blob，使用另一個鍵存 ArrayBuffer。 */
+var preferBuffer=false;
+var assetKey=function(prefix,name,buffer){return (buffer?'ab:':'')+prefix+name};
+var hasAsset=function(all,prefix,name){return all.has(assetKey(prefix,name,false))||all.has(assetKey(prefix,name,true))};
+async function readAsset(prefix,name){
+ return await get(assetKey(prefix,name,false))||await get(assetKey(prefix,name,true));
+}
+function assetEntries(prefix,name,value){
+ var buffer=value instanceof ArrayBuffer;
+ return [[assetKey(prefix,name,buffer),value],[assetKey(prefix,name,!buffer),undefined]];
+}
+async function writeAsset(prefix,name,blob,meta){
+ if(!preferBuffer){
+  try{await putAll(assetEntries(prefix,name,blob).concat(meta));return}
+  catch(e){if(/^(QuotaExceededError|SecurityError|NotAllowedError|StorageUnavailable)$/.test(e.name))throw e}
+ }
+ await putAll(assetEntries(prefix,name,await blob.arrayBuffer()).concat(meta));
+ preferBuffer=true;
+}
+function asBlob(data){return data instanceof Blob?data:new Blob([data])}
+function dataSize(data){return data instanceof Blob?data.size:data instanceof ArrayBuffer?data.byteLength:0}
+/* 素材：給外殼用的同一套介面；直接從儲存空間切出每一張圖，不用整包讀進記憶體 */
+S.reg=function(b){var u=URL.createObjectURL(b);S.B.set(u,b);return u};
+S.blob=function(p,t){return S.reg(new Blob(p,{type:t||'application/octet-stream'}))};
+async function take(n,b){b=asBlob(b);if(n==='app.bin'){S.app=await opn(new Uint8Array(await b.arrayBuffer()));return}var h=new Uint8Array(await b.slice(0,8).arrayBuffer());if(h[0]===82&&h[1]===71&&h[2]===75){S.hp[h[3]-48]=b;return}
+ if(!/^(assets|field)-/.test(n)){S.bins[n]=b;return}var to=/^assets-/.test(n)?S.urls:S.furls,k=new DataView(h.buffer).getUint32(4,true),ix=JSON.parse(new TextDecoder().decode(await b.slice(8,8+k).arrayBuffer())),o=8+k,i,e;for(i=0;i<ix.length;i++){e=ix[i];if(typeof e[0]==='number')to[e[0]]=S.reg(b.slice(o+e[2],o+e[2]+e[3],e[1]));else to[e[3]]=S.reg(b.slice(o+e[1],o+e[1]+e[2],e[0]))}}
+S.take=function(n,a){if(a[0]===82&&a[1]===71&&a[2]===75){S.hp[a[3]-48]=new Blob([a]);return}var dv=new DataView(a.buffer,a.byteOffset),k,ix,o;if(/^(assets|field)-/.test(n)){k=dv.getUint32(4,true);ix=JSON.parse(new TextDecoder().decode(a.subarray(8,8+k)));o=8+k;ix.forEach(function(e){var to=/^assets-/.test(n)?S.urls:S.furls;if(typeof e[0]==='number')to[e[0]]=S.blob([a.subarray(o+e[2],o+e[2]+e[3])],e[1]);else to[e[3]]=S.blob([a.subarray(o+e[1],o+e[1]+e[2])],e[0])})}else S.bins[n]=new Blob([a])};
+/* 主程式打包成一包（防一般人直接複製） */
+function rgInflate(src){var out=new Uint8Array(src.length*4),op=0,ip=0,bb=0,bc=0;
+function grow(n){if(op+n>out.length){var o=new Uint8Array(Math.max(out.length*2,op+n));o.set(out);out=o}}
+function bit(n){while(bc<n){bb|=src[ip++]<<bc;bc+=8}var v=bb&((1<<n)-1);bb>>>=n;bc-=n;return v}
+function mk(lens,n){var cnt=new Uint16Array(16),off=new Uint16Array(16),sym=new Uint16Array(n),i;for(i=0;i<n;i++)cnt[lens[i]]++;cnt[0]=0;for(i=1;i<16;i++)off[i]=off[i-1]+cnt[i-1];for(i=0;i<n;i++)if(lens[i])sym[off[lens[i]]++]=i;return{c:cnt,s:sym}}
+function dec(t){var code=0,first=0,idx=0;for(var len=1;len<16;len++){code|=bit(1);var c=t.c[len];if(code-c<first)return t.s[idx+code-first];idx+=c;first+=c;first<<=1;code<<=1}throw new Error('bad code')}
+var LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+var fl=null,fd=null;function fixed(){if(fl)return;var l=new Uint8Array(288),i;for(i=0;i<144;i++)l[i]=8;for(;i<256;i++)l[i]=9;for(;i<280;i++)l[i]=7;for(;i<288;i++)l[i]=8;fl=mk(l,288);var d=new Uint8Array(30).fill(5);fd=mk(d,30)}
+var fin;do{fin=bit(1);var type=bit(2);
+ if(type===0){bb=0;bc=0;var len=src[ip]|src[ip+1]<<8;ip+=4;grow(len);out.set(src.subarray(ip,ip+len),op);op+=len;ip+=len}
+ else{var lt,dt;if(type===1){fixed();lt=fl;dt=fd}else{var hl=bit(5)+257,hd=bit(5)+1,hc=bit(4)+4,ord=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15],cl=new Uint8Array(19),i;for(i=0;i<hc;i++)cl[ord[i]]=bit(3);var ct=mk(cl,19),ls=new Uint8Array(hl+hd);for(i=0;i<hl+hd;){var s=dec(ct);if(s<16)ls[i++]=s;else if(s===16){var p=ls[i-1],r=3+bit(2);while(r--)ls[i++]=p}else if(s===17){var r2=3+bit(3);while(r2--)ls[i++]=0}else{var r3=11+bit(7);while(r3--)ls[i++]=0}}lt=mk(ls.subarray(0,hl),hl);dt=mk(ls.subarray(hl),hd)}
+  for(;;){var sy=dec(lt);if(sy<256){grow(1);out[op++]=sy}else if(sy===256)break;else{sy-=257;var L=LB[sy]+bit(LE[sy]),ds=dec(dt),D=DB[ds]+bit(DE[ds]);grow(L);for(var k=0;k<L;k++){out[op]=out[op-D];op++}}}}
+}while(!fin);return out.subarray(0,op)}
+
+async function opn(u){var K=[92,31,147,167,210,78,8,182,113,63,202,144,91,226,70,141],x=0x811c9dc5,i,j,n=u.length;for(i=0;i<K.length;i++)x=Math.imul(x^K[i],0x01000193)>>>0;for(i=0;i<n;i+=4){x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;for(j=0;j<4&&i+j<n;j++)u[i+j]^=(x>>>(8*j)&255)^K[(i+j)&15]}try{if(typeof DecompressionStream!=='undefined')return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}catch(_){}return rgInflate(u)}
+/* 開始：有匯入過比較新的更新檔就用它（上次沒有當掉的話） */
+S.go=function(base){if(S.dead)return;bb.style.width='100%';var run=function(app){try{S.A=JSON.parse(new TextDecoder().decode(app));S.app=null;(0,eval)(S.A.shell+'\n//# sourceURL=shell.js')}catch(e){S.fail('shell',e)}};
+ var bad='';try{bad=localStorage.getItem('rgsolo_try')||''}catch(e){}
+ S.build=base;S.kv('upd',function(u){try{if(u&&u.app&&u.build>base){if(bad===String(u.build)){S.updBad=u.build}else{try{localStorage.setItem('rgsolo_try',String(u.build))}catch(e){}S.build=u.build;S.upd=1;for(var n in u.packs||{})S.take(n,new Uint8Array(u.packs[n]));return run(new Uint8Array(u.app))}}}catch(e){S.errs.push('upd '+e.message)}run(S.app)})};
+var inst=null,onlineManifest=null;
+function clearAssets(){
+ S.B.forEach(function(_,u){URL.revokeObjectURL(u)});
+ S.B.clear();S.urls=[];S.furls=[];S.bins={};S.hp={};S.app=null;
+}
+function persist(){
+ try{
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+ }catch(_){}
+}
+function launch(build){
+ S.setup=0;$('su').classList.remove('on');$('bt').classList.add('on');S.go(build);
+}
+async function start(){
+ $('su').classList.remove('on');$('bt').classList.add('on');
+ bm.textContent='讀取素材';persist();
+ var files=Object.keys(inst.files),name;
+ try{
+  for(var i=0;i<files.length;i++){
+   name=files[i];
+   var bytes=await readAsset('pk:',name);
+   if(!bytes)throw new Error('讀不到 '+name);
+   await take(name,bytes);bb.style.width=(i+1)/files.length*100+'%';
+  }
+  if(!S.app)throw new Error('讀不到遊戲主程式');
+  launch(inst.build);
+ }catch(e){
+  S.errs.push('assets '+e.message);
+  var part=Object.assign({},inst.files);
+  if(name)delete part[name];
+  await putAll([['inst',undefined],['part',part]]).catch(function(){});
+  inst=null;clearAssets();
+  setup('離線檔案讀取失敗。可以先連線遊玩，或補抓缺的檔案。');
+ }
+}
+/* ── 下載 ── */
+var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})},hex=function(a){return Array.from(new Uint8Array(a)).map(function(x){return(x<16?'0':'')+x.toString(16)}).join('')};
+async function dl(f,pg){
+ for(var k=0;;k++){
+  var n=0;
+  try{
+   var r=await fetch(f.n+'?'+f.h,{cache:'no-store'});
+   if(!r.ok)throw new Error(f.n+' '+r.status);
+   var b;
+   if(r.body&&typeof r.body.getReader==='function'){
+    var reader=r.body.getReader(),chunks=[];
+    for(;;){
+     var chunk=await reader.read();
+     if(chunk.done)break;
+     chunks.push(chunk.value);n+=chunk.value.length;if(pg)pg(chunk.value.length);
+    }
+    b=new Blob(chunks);
+   }else{
+    b=await r.blob();n=b.size;if(pg)pg(n);
+   }
+   if(b.size!==f.s)throw new Error(f.n+' 不完整');
+   if(W.crypto&&crypto.subtle&&hex(await crypto.subtle.digest('SHA-1',await b.arrayBuffer())).slice(0,12)!==f.h)throw new Error(f.n+' 內容不對');
+   return b;
+  }catch(e){
+   if(pg)pg(-n);
+   if(k>=5)throw e;
+   await wait(700*Math.pow(2,k));
+  }
+ }
+}
+var ver=function(){return fetch('ver.json?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('ver '+r.status);return r.json()})};
+/* 每次驗證與寫入一個檔案，限制 Safari 的記憶體與寫入壓力。 */
+async function batch(files,prefix,part,progress){
+ var marker=prefix==='pn:'?'partn':'part';
+ for(var file of files){
+  var blob=await dl(file,progress),next=Object.assign({},part);
+  next[file.n]=file.h;
+  await writeAsset(prefix,file.n,blob,[[marker,next]]);
+  part=next;
+ }
+}
+async function first(){
+ var v=await ver(),files=v.files.filter(function(f){return!f.x}),part=await get('part')||{};
+ var existing=new Set(await keys());
+ var need=files.filter(function(f){return part[f.n]!==f.h||!hasAsset(existing,'pk:',f.n)});
+ var total=files.reduce(function(sum,f){return sum+f.s},0),got=total-need.reduce(function(sum,f){return sum+f.s},0);
+ persist();
+ await putAll([['part',part]]);
+ var progress=progressBar('下載離線檔案',total,got);
+ await batch(need,'pk:',part,progress);
+ var map={};files.forEach(function(f){map[f.n]=f.h});
+ var installed={build:v.build,files:map,t:Date.now()};
+ await putAll([['inst',installed],['part',undefined],['next',undefined]]);
+ inst=installed;
+}
+function progressBar(label,total,got){
+ function update(n){
+  got+=n;$('pi').style.width=Math.min(100,got/total*100)+'%';
+  $('t1').textContent=label+' '+Math.floor(got/1e6)+' / '+Math.round(total/1e6)+' MB';
+ }
+ update(0);return update;
+}
+async function playOnline(){
+ var v=await ver(),files=v.files.filter(function(f){return!f.x}),part=await get('part')||{};
+ var progress=progressBar('載入遊戲',files.reduce(function(sum,f){return sum+f.s},0),0);
+ var index=new Set(await keys());clearAssets();
+ try{
+  for(var file of files){
+   var data=part[file.n]===file.h&&hasAsset(index,'pk:',file.n)?await readAsset('pk:',file.n):null;
+   if(dataSize(data)===file.s)progress(file.s);else data=await dl(file,progress);
+   await take(file.n,data);
+  }
+  onlineManifest=v;S.online=true;launch(v.build);
+ }catch(e){clearAssets();throw e}
+}
+/* ── 更新：只先看版本號碼，不偷偷下載。有新版時，標題畫面右上角出現按鈕；按了才下載，抓好存檔、重新開啟、換上新版 ──
+   這一頁和主程式不一定同時換新（這一頁由 sw.js 快取），所以不管配到新的還是舊的主程式都要能用 */
+async function plan(){var V=await ver(),L=V.files.filter(function(f){return!f.x||inst.files[f.n]}),ch=L.filter(function(f){return inst.files[f.n]!==f.h});if(!(V.build>inst.build)&&!ch.length)return null;
+ var nx=await get('next'),rd=!!nx&&nx.inst.build===V.build&&L.every(function(f){return nx.inst.files[f.n]===f.h}),part=await get('partn')||{},have=new Set(await keys()),need=rd?[]:ch.filter(function(f){return!(part[f.n]===f.h&&hasAsset(have,'pn:',f.n))});
+ return{v:V.v,build:V.build,L:L,ch:ch,need:need,part:part,rd:rd,sz:need.reduce(function(a,f){return a+f.s},0)}}
+S.check=async function(say){if(S.online){if(say)say('重新開啟連線遊玩時會載入最新版本');return}if(S.chk||!inst||S.upg)return;S.chk=1;try{var p=S.nv=await plan();S.ckT=Date.now();S.upT='';bar();say&&say(p?'有新版本 '+p.v+'，按標題畫面右上角的按鈕更新':'已經是最新版')}catch(e){say&&say(navigator.onLine===false?'現在沒有網路':'檢查不到：'+(e.message||e))}finally{S.chk=0}};
+S.doUpd=async function(say){if(S.upg||!inst)return;S.upg=1;var n=0,sh=function(m,k){S.upT=m;S.upK=k||0;bar();say&&say(m)};sh('更新中…');
+ try{var p=await plan();if(!p){S.nv=null;S.upg=0;S.upT='';bar();say&&say('已經是最新版');return}S.nv=p;
+  if(!p.rd){await batch(p.need,'pn:',p.part,function(k){n+=k;var q=Math.max(0,Math.min(1,n/(p.sz||1)));sh('更新中 '+Math.floor(q*99)+'%',q)});var fl={};p.L.forEach(function(f){fl[f.n]=f.h});await putAll([['next',{inst:{build:p.build,files:fl,t:Date.now()},ch:p.ch.map(function(f){return f.n})}],['partn',undefined]])}
+  sh('重新開啟中…',1);try{if(S.story&&S.story.st&&S.story.saveAll)S.story.saveAll()}catch(_){}await wait(300);location.reload()
+ }catch(e){S.errs.push('update '+String(e&&e.message||e).slice(0,100));S.upg=0;S.upK=0;S.upT=(navigator.onLine===false?'現在沒有網路':/quota|空間/i.test((e&&e.name||'')+(e&&e.message||''))?'手機空間不夠':'沒有成功')+'，點這裡再試一次';bar();say&&say(S.upT)}};
+/* 按鈕只在標題畫面出現；按 ✕ 這次先不更新，下次開啟再提醒 */
+function bar(){var t=$('ti'),p=S.nv,b=$('ub');if(!t||!p&&!S.upg||p&&S.ubx===p.v&&!S.upg){if(b)b.remove();return}
+ if(!b){b=D.createElement('div');b.id='ub';b.innerHTML='<button type="button" class="g"><i></i><span></span></button><button type="button" class="x" aria-label="先不更新">✕</button>';b.addEventListener('click',function(e){e.stopPropagation()});b.querySelector('.g').onclick=function(){S.doUpd()};b.querySelector('.x').onclick=function(){S.ubx=S.nv&&S.nv.v;bar()};t.appendChild(b)}
+ b.className=S.upg?'up':'';b.querySelector('span').textContent=S.upT||'🆕 有新版本 '+p.v+'，點這裡更新'+(p.sz>3e6?'（'+Math.round(p.sz/1e6)+' MB）':'');b.querySelector('i').style.width=(S.upK||0)*100+'%'}
+try{new MutationObserver(bar).observe(D.body,{childList:true})}catch(_){}
+D.addEventListener('visibilitychange',function(){if(D.visibilityState==='visible'&&inst&&Date.now()-(S.ckT||0)>600000)S.check()});setInterval(function(){if(inst&&D.visibilityState==='visible')S.check()},1200000);
+async function swap(){
+ var nx=await get('next');if(!nx)return;
+ var entries=[];
+ for(var name of nx.ch){
+  var data=await readAsset('pn:',name);
+  if(!data){await putAll([['next',undefined]]);return}
+  entries.push(...assetEntries('pk:',name,data),['pn:'+name,undefined],['ab:pn:'+name,undefined]);
+ }
+ var all=await keys();
+ all.forEach(function(k){
+  var f=/^(?:ab:)?pk:(.+)$/.exec(k);
+  if(f&&!nx.inst.files[f[1]])entries.push([k,undefined]);
+ });
+ entries.push(['inst',nx.inst],['next',undefined]);
+ var u=await get('upd');
+ if(u&&u.build<=nx.inst.build)entries.push(['upd',undefined]);
+ await putAll(entries);inst=nx.inst;S.swd=1;
+ try{localStorage.removeItem('rgsolo_try')}catch(_){}
+}
+/* 額外素材仍然是需要時才載入。 */
+S.getPack=async function(n){
+ var v=onlineManifest||await ver(),f=v.files.find(function(f){return f.x===n});
+ if(!f||!S.online&&!inst)return null;
+ var b=await dl(f);
+ if(inst&&!S.online){
+  var next=Object.assign({},inst,{files:Object.assign({},inst.files)});
+  next.files[f.n]=f.h;
+  await writeAsset('pk:',f.n,b,[['inst',next]]);inst=next;
+ }
+ S.hp[n]=b;return new Uint8Array(await b.arrayBuffer());
+};
+/* ── 第一次的畫面 ── */
+var bip=null,app=function(){try{return W.matchMedia('(display-mode: fullscreen)').matches||W.matchMedia('(display-mode: standalone)').matches||navigator.standalone}catch(_){return false}},SB=/SamsungBrowser/.test(navigator.userAgent),IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+W.addEventListener('beforeinstallprompt',function(e){e.preventDefault();bip=e;step()});W.addEventListener('appinstalled',function(){S.insd=1;bip=null;step()});
+function step(){if(!S.setup)return;var a=app()||S.insd;$('b1').hidden=$('b4').hidden=!!inst;$('b3').hidden=!inst;$('s2').className='st'+(a?' ok':inst?' do':'');$('b2').hidden=a||!bip;$('t2').textContent=a?(app()?'✔ 已經安裝好了。':'✔ 安裝好了，之後從桌面的圖示打開。'):bip?'按下面的按鈕，桌面上就會多一個圖示，打開就是全螢幕。':IOS?'在 Safari 的「分享」選單選「加入主畫面」。離線遊玩前，先把遊戲下載好。':SB?'點右下角的選單「≡」→「新增頁面至」→「主畫面」。網址列旁邊如果有往下的箭頭，直接點它也可以。':'點瀏覽器右上角的選單「⋮」→「加到主畫面」或「安裝應用程式」。'}
+function setup(msg){
+ S.setup=1;$('bt').classList.remove('on');$('su').classList.add('on');
+ $('t1').textContent=msg||'首次需載入約 167 MB，建議連 Wi-Fi。要離線玩，可以先下載離線版。';step();
+}
+$('b2').onclick=async function(){if(!bip)return;var e=bip;e.prompt();try{var c=await e.userChoice;if(c.outcome==='accepted')S.insd=1}catch(_){}bip=null;step()};
+$('b3').onclick=function(){start()};
+var busy=false;
+async function beginDownload(online){
+ if(busy)return;
+ busy=true;$('b1').disabled=$('b4').disabled=true;$('pb').hidden=false;
+ var lock=null;
+ try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(busy)lock=l;else l.release().catch(function(){})}).catch(function(){})}catch(_){}
+ try{
+  if(online)await playOnline();else{await first();$('t1').textContent='✔ 下載好了。'}
+ }catch(e){
+  S.errs.push('download '+e.name+' '+e.message);
+  $('t1').textContent=e.storage?(e.name==='QuotaExceededError'?'離線儲存空間不足。可以先點「連線遊玩」。':'這個瀏覽器目前存不了離線檔案。請點「連線遊玩」。'):
+   navigator.onLine===false?'目前沒有網路，請連線後再試。':'載入中斷，請再試一次。';
+  $('pb').hidden=true;
+ }finally{
+  busy=false;if(lock)lock.release().catch(function(){});
+  $('b1').disabled=$('b4').disabled=false;
+  if(inst)$('pb').hidden=true;step();
+ }
+}
+$('b1').onclick=function(){beginDownload(false)};
+$('b4').onclick=function(){beginDownload(true)};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(e){S.errs.push('sw '+e.message)});
+var IN=/\bLine\//i.test(navigator.userAgent)?'LINE':/FBAN|FBAV|Instagram|MicroMessenger/.test(navigator.userAgent)?'這個 App':'';if(IN==='LINE'&&!/openExternalBrowser/.test(location.search)){location.replace(location.pathname+'?openExternalBrowser=1');return}
+(async function(){inst=await get('inst');if(inst&&inst.files){try{await swap()}catch(e){S.errs.push('swap '+e.message)}S.check();if(S.swd){var iv=setInterval(function(){if($('ti')&&S.toast){clearInterval(iv);S.toast('已經更新到 '+S.A.ver,4000)}},200)}await start()}else setup()})();
+})();
+</script>
+</body></html>

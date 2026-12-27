@@ -1,10 +1,62 @@
-/* 安裝版的離線程式。同一個網域上還有別的遊戲，它們更新時會清掉所有 Cache，所以這裡改存在 IndexedDB */
-const V='1.3.4',F=['./','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask-512.png','icon-180.png','title.webp'];
-const db=()=>new Promise((r,j)=>{const q=indexedDB.open('rgstory_sw',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
-const tx=(m,f)=>db().then(d=>new Promise((r,j)=>{const t=d.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>{d.close();r(q&&q.result)};t.onerror=t.onabort=()=>{d.close();j(t.error)}}));
-const get=k=>tx('readonly',s=>s.get(k)).catch(()=>null),key=u=>{const p=new URL(u,self.registration.scope).pathname.slice(new URL(self.registration.scope).pathname.length);return p===''||p==='index.html'?'./':p};
-const save=async(k,r)=>{const t=r.headers.get('content-type')||'',b=await r.arrayBuffer();await tx('readwrite',s=>s.put({t,b,v:V},k))};
-self.addEventListener('install',e=>e.waitUntil(Promise.all(F.map(async f=>{const r=await fetch(f,{cache:'no-store'});if(!r.ok)throw new Error(f);await save(f,r)})).then(()=>self.skipWaiting())));
+/* 離線開機頁存在獨立的 IndexedDB，和同網域上其他遊戲的 Cache 分開。 */
+const V='1.3.5';
+const F=['./','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask-512.png','icon-180.png','title.webp'];
+
+const db=()=>new Promise((resolve,reject)=>{
+ let settled=false;const timer=setTimeout(()=>finish(null),3000);
+ function finish(value){
+  if(settled){value?.close();return}
+  settled=true;clearTimeout(timer);
+  if(value)resolve(value);else reject(new Error('離線開機資料無法讀寫'));
+ }
+ try{
+  const q=indexedDB.open('rgstory_sw',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('f');
+  q.onsuccess=()=>finish(q.result);
+  q.onerror=q.onblocked=()=>finish(null);
+ }catch(_){finish(null)}
+});
+const tx=(mode,run)=>db().then(d=>new Promise((resolve,reject)=>{
+ try{
+  const t=d.transaction('f',mode),q=run(t.objectStore('f'));
+  t.oncomplete=()=>{d.close();resolve(q?.result)};
+  t.onabort=()=>{d.close();reject(t.error)};
+ }catch(e){d.close();reject(e)}
+}));
+const cached=key=>tx('readonly',s=>s.get(key)).catch(()=>null);
+const keyOf=url=>{
+ const path=new URL(url).pathname.slice(new URL(self.registration.scope).pathname.length);
+ return path===''||path==='index.html'||path==='play.html'?'./':path;
+};
+const save=async(key,response)=>{
+ const t=response.headers.get('content-type')||'',b=await response.arrayBuffer();
+ await tx('readwrite',s=>s.put({t,b,v:V},key));
+};
+const asResponse=entry=>entry&&new Response(entry.b,{headers:{'content-type':entry.t}});
+const wait=ms=>new Promise(resolve=>setTimeout(()=>resolve(null),ms));
+
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ for(const key of F){
+  try{
+   const response=await fetch(key,{cache:'no-store'});
+   if(response.ok)await save(key,response);
+  }catch(_){}
+ }
+ await self.skipWaiting();
+})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||!q.url.startsWith(self.registration.scope))return;const k=key(q.url);if(!F.includes(k))return;
- e.respondWith((async()=>{const h=await get(k),net=fetch(k==='./'?new URL('./',self.registration.scope).href:q.url,{cache:'no-store'}).then(async r=>{if(r.ok)await save(k,r.clone());return r}).catch(()=>null);if(h){e.waitUntil(net);return new Response(h.b,{headers:{'content-type':h.t}})}return(await net)||new Response('offline',{status:503})})())});
+self.addEventListener('fetch',e=>{
+ const request=e.request;
+ if(request.method!=='GET'||!request.url.startsWith(self.registration.scope))return;
+ const key=keyOf(request.url);
+ if(!F.includes(key))return;
+ const network=fetch(request,{cache:'no-store'}).then(r=>r.ok?r:null).catch(()=>null);
+ e.waitUntil(network.then(r=>r&&save(key,r.clone())).catch(()=>{}));
+ e.respondWith((async()=>{
+  if(key==='./'){
+   const fresh=await Promise.race([network,wait(2200)]);
+   if(fresh)return fresh;
+  }
+  return asResponse(await cached(key))||await network||new Response('offline',{status:503});
+ })());
+});
