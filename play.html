@@ -30,13 +30,14 @@ html,body{margin:0;height:100%;background:#05070f;color:#f7e6bd;font-family:"Not
 #ub .g i{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffd98a40}#ub .g span{position:relative}#ub .g:active{filter:brightness(1.2)}#ub.up .g{animation:none}#ub.up .x{display:none}
 @media (max-width:720px){#ub .g{font-size:14px;padding:7px 14px;min-height:40px;border-radius:20px}}
 #ub .x{appearance:none;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #ffdf9a88;background:#000a;color:#ffe9b8;font:18px/1 system-ui;padding:0;touch-action:manipulation}
+#ub.notice{position:fixed;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto max(12px,env(safe-area-inset-left));width:max-content;max-width:min(80vw,28rem);margin:0 auto;box-sizing:border-box;padding:8px 14px;border:1px solid #e9bd65aa;border-radius:12px;background:#1c130df2;color:#fff0c8;box-shadow:0 4px 18px #000a;font:600 14px/1.4 system-ui,"Noto Sans TC",sans-serif;text-align:center;pointer-events:none}
 </style></head><body>
 <div id="bt"><b>神域之門</b><div class="r"><i id="bb"></i></div><div id="bm"></div></div>
 <div id="su"><div class="bg"></div><div class="in"><h1>神域之門<i>劇情版</i></h1><div class="s">記得，不等於重來</div>
 <div class="st do" id="s1"><h2>開始遊玩</h2><p id="t1" role="status"></p><div class="pb" id="pb" hidden><i id="pi"></i></div><div class="actions"><button id="b4">連線遊玩</button><button id="b1">下載離線版</button><button id="b3" hidden>開始玩</button></div></div>
 <div class="st" id="s2"><h2>二　安裝到桌面</h2><p id="t2"></p><button id="b2" hidden>安裝到桌面</button></div></div></div>
 <script>
-/* 網頁版的開機程式：第一次把遊戲抓進手機，之後直接從手機讀，不用網路。有新版會在背景抓好，下次開啟才換 */
+/* 網頁版的開機程式：第一次把遊戲抓進手機，之後直接從手機讀。連線時檢查版本，玩家按下更新才下載。 */
 (function(){'use strict';
 var W=window,D=document,S=W.__S={ver:1,web:1,boot0:Date.now(),urls:[],furls:[],bins:{},hp:{},B:new Map(),errs:[]};
 var $=function(i){return D.getElementById(i)},bb=$('bb'),bm=$('bm');
@@ -264,23 +265,56 @@ async function playOnline(){
   onlineManifest=v;S.online=true;launch(v.build);
  }catch(e){clearAssets();throw e}
 }
-/* ── 更新：只先看版本號碼，不偷偷下載。有新版時，標題畫面右上角出現按鈕；按了才下載，抓好存檔、重新開啟、換上新版 ──
+/* ── 更新：遊戲中會提醒，標題畫面按下更新才下載並重新開啟 ──
    這一頁和主程式不一定同時換新（這一頁由 sw.js 快取），所以不管配到新的還是舊的主程式都要能用 */
 async function plan(){var V=await ver(),L=V.files.filter(function(f){return!f.x||inst.files[f.n]}),ch=L.filter(function(f){return inst.files[f.n]!==f.h});if(!(V.build>inst.build)&&!ch.length)return null;
  var nx=await get('next'),rd=!!nx&&nx.inst.build===V.build&&L.every(function(f){return nx.inst.files[f.n]===f.h}),part=await get('partn')||{},have=new Set(await keys()),need=rd?[]:ch.filter(function(f){return!(part[f.n]===f.h&&hasAsset(have,'pn:',f.n))});
  return{v:V.v,build:V.build,L:L,ch:ch,need:need,part:part,rd:rd,sz:need.reduce(function(a,f){return a+f.s},0)}}
-S.check=async function(say){if(S.online){if(say)say('重新開啟連線遊玩時會載入最新版本');return}if(S.chk||!inst||S.upg)return;S.chk=1;try{var p=S.nv=await plan();S.ckT=Date.now();S.upT='';bar();say&&say(p?'有新版本 '+p.v+'，按標題畫面右上角的按鈕更新':'已經是最新版')}catch(e){say&&say(navigator.onLine===false?'現在沒有網路':'檢查不到：'+(e.message||e))}finally{S.chk=0}};
+S.check=async function(say){
+ if(S.chk||(!inst&&!onlineManifest)||S.upg)return;
+ S.chk=1;
+ try{
+  var p;
+  if(S.online){var v=await ver();p=v.build>onlineManifest.build?{v:v.v}:null}
+  else p=await plan();
+  S.nv=p;S.ckT=Date.now();S.upT='';bar();
+  if(say)say(p?'有新版本 '+p.v+(S.online?'，重新開啟即可載入':'，按標題畫面右上角的按鈕更新'):'已經是最新版');
+ }catch(e){if(say)say(navigator.onLine===false?'現在沒有網路':'檢查不到：'+(e.message||e))}
+ finally{S.chk=0}
+};
 S.doUpd=async function(say){if(S.upg||!inst)return;S.upg=1;var n=0,sh=function(m,k){S.upT=m;S.upK=k||0;bar();say&&say(m)};sh('更新中…');
  try{var p=await plan();if(!p){S.nv=null;S.upg=0;S.upT='';bar();say&&say('已經是最新版');return}S.nv=p;
   if(!p.rd){await batch(p.need,'pn:',p.part,function(k){n+=k;var q=Math.max(0,Math.min(1,n/(p.sz||1)));sh('更新中 '+Math.floor(q*99)+'%',q)});var fl={};p.L.forEach(function(f){fl[f.n]=f.h});await putAll([['next',{inst:{build:p.build,files:fl,t:Date.now()},ch:p.ch.map(function(f){return f.n})}],['partn',undefined]])}
   sh('重新開啟中…',1);try{if(S.story&&S.story.st&&S.story.saveAll)S.story.saveAll()}catch(_){}await wait(300);location.reload()
  }catch(e){S.errs.push('update '+String(e&&e.message||e).slice(0,100));S.upg=0;S.upK=0;S.upT=(navigator.onLine===false?'現在沒有網路':/quota|空間/i.test((e&&e.name||'')+(e&&e.message||''))?'手機空間不夠':'沒有成功')+'，點這裡再試一次';bar();say&&say(S.upT)}};
-/* 按鈕只在標題畫面出現；按 ✕ 這次先不更新，下次開啟再提醒 */
-function bar(){var t=$('ti'),p=S.nv,b=$('ub');if(!t||!p&&!S.upg||p&&S.ubx===p.v&&!S.upg){if(b)b.remove();return}
+/* 同一版每次開啟只在遊戲中提醒一次。標題的更新按鈕保留原有操作。 */
+var noticed='',noticeRetry=0;
+function notice(p){
+ if(!p||noticed===p.v||S.ubx===p.v||S.upg||D.visibilityState!=='visible'||!$('tf'))return;
+ if(D.querySelector('#cv0:not(.off),#dlg,.pn,#fdx.on,#crd.on,#endC.on')){
+  if(!noticeRetry)noticeRetry=setTimeout(function(){noticeRetry=0;bar()},1000);
+  return;
+ }
+ noticed=p.v;
+ var n=D.createElement('div');n.id='ub';n.className='notice';n.setAttribute('role','status');
+ n.textContent='有新版本 '+p.v+'｜'+(S.online?'重新開啟後選「連線遊玩」':'回標題即可更新');
+ D.body.appendChild(n);
+ setTimeout(function(){n.remove()},8000);
+}
+function bar(){var t=$('ti'),p=S.nv,b=$('ub');
+ if(!t){if(!b)notice(p);return}
+ if(b&&b.classList.contains('notice')){b.remove();b=null}
+ if(S.online||!p&&!S.upg||p&&S.ubx===p.v&&!S.upg){if(b)b.remove();return}
  if(!b){b=D.createElement('div');b.id='ub';b.innerHTML='<button type="button" class="g"><i></i><span></span></button><button type="button" class="x" aria-label="先不更新">✕</button>';b.addEventListener('click',function(e){e.stopPropagation()});b.querySelector('.g').onclick=function(){S.doUpd()};b.querySelector('.x').onclick=function(){S.ubx=S.nv&&S.nv.v;bar()};t.appendChild(b)}
  b.className=S.upg?'up':'';b.querySelector('span').textContent=S.upT||'🆕 有新版本 '+p.v+'，點這裡更新'+(p.sz>3e6?'（'+Math.round(p.sz/1e6)+' MB）':'');b.querySelector('i').style.width=(S.upK||0)*100+'%'}
 try{new MutationObserver(bar).observe(D.body,{childList:true})}catch(_){}
-D.addEventListener('visibilitychange',function(){if(D.visibilityState==='visible'&&inst&&Date.now()-(S.ckT||0)>600000)S.check()});setInterval(function(){if(inst&&D.visibilityState==='visible')S.check()},1200000);
+function checkVisible(){if(D.visibilityState==='visible'&&navigator.onLine!==false)S.check()}
+D.addEventListener('visibilitychange',function(){
+ if(D.visibilityState!=='visible')return;
+ bar();if(Date.now()-(S.ckT||0)>30000)checkVisible();
+});
+W.addEventListener('online',checkVisible);
+setInterval(checkVisible,120000);
 async function swap(){
  var nx=await get('next');if(!nx)return;
  var entries=[];
