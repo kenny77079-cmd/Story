@@ -1,5 +1,5 @@
 /* 離線開機頁存在獨立的 IndexedDB，和同網域上其他遊戲的 Cache 分開。 */
-const V='1.4.4';
+const V='1.4.5';
 const F=['./','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask-512.png','icon-180.png','title.webp'];
 
 const db=()=>new Promise((resolve,reject)=>{
