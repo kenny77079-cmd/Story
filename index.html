@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;background:#05070f;color:#f7e6bd;font-family:"Not
 </style></head><body>
 <div id="bt"><b>神域之門</b><div class="r"><i id="bb"></i></div><div id="bm"></div></div>
 <div id="su"><div class="bg"></div><div class="in"><h1>神域之門<i>劇情版</i></h1><div class="s">記得，不等於重來</div>
-<div class="st do" id="s1"><h2>開始遊玩</h2><p id="t1" role="status"></p><div class="pb" id="pb" hidden><i id="pi"></i></div><div class="actions"><button id="b4">連線遊玩</button><button id="b1">下載離線版</button><button id="b3" hidden>開始玩</button></div></div>
+<div class="st do" id="s1"><h2>開始遊玩</h2><p id="t1" role="status"></p><div class="pb" id="pb" hidden><i id="pi"></i></div><div class="actions"><button id="b4">連線遊玩</button><button id="b1">下載離線版</button><button id="b3" hidden>開始玩</button><button id="b5" hidden>移除離線下載</button></div></div>
 <div class="st" id="s2"><h2>二　安裝到桌面</h2><p id="t2"></p><button id="b2" hidden>安裝到桌面</button></div></div></div>
 <script>
 /* 網頁版的開機程式：第一次把遊戲抓進手機，之後直接從手機讀。連線時檢查版本，玩家按下更新才下載。 */
@@ -82,7 +82,7 @@ function storageError(cause){
  e.name=cause&&cause.name||'StorageUnavailable';e.storage=true;
  return e;
 }
-function putAll(entries){
+function putAll(entries,removeDownloads){
  return new Promise(function(resolve,reject){S.idb(function(db){
   if(!db)return reject(storageError());
   var tx,error;
@@ -92,9 +92,18 @@ function putAll(entries){
    tx.oncomplete=function(){resolve(true)};
    tx.onerror=function(e){error=e.target.error||error};
    tx.onabort=function(){reject(storageError(tx.error||error))};
-   entries.forEach(function(entry){
-    if(entry[1]===undefined)store.delete(entry[0]);else store.put(entry[1],entry[0]);
-   });
+   function write(){
+    entries.forEach(function(entry){
+     if(entry[1]===undefined)store.delete(entry[0]);else store.put(entry[1],entry[0]);
+    });
+   }
+   if(removeDownloads){
+    var q=store.getAllKeys();
+    q.onsuccess=function(){
+     q.result.filter(downloadKey).forEach(function(k){store.delete(k)});
+     write();
+    };
+   }else write();
   }catch(e){
    if(tx)try{tx.abort()}catch(_){}
    reject(storageError(e));
@@ -155,7 +164,26 @@ async function opn(u){var K=[92,31,147,167,210,78,8,182,113,63,202,144,91,226,70
 S.go=function(base){if(S.dead)return;bb.style.width='100%';var run=function(app){try{S.A=JSON.parse(new TextDecoder().decode(app));S.app=null;(0,eval)(S.A.shell+'\n//# sourceURL=shell.js')}catch(e){S.fail('shell',e)}};
  var bad='';try{bad=localStorage.getItem('rgsolo_try')||''}catch(e){}
  S.build=base;S.kv('upd',function(u){try{if(u&&u.app&&u.build>base){if(bad===String(u.build)){S.updBad=u.build}else{try{localStorage.setItem('rgsolo_try',String(u.build))}catch(e){}S.build=u.build;S.upd=1;for(var n in u.packs||{})S.take(n,new Uint8Array(u.packs[n]));return run(new Uint8Array(u.app))}}}catch(e){S.errs.push('upd '+e.message)}run(S.app)})};
-var inst=null,onlineManifest=null;
+var inst=null,onlineManifest=null,busy=false,removingOffline=false;
+function downloadKey(k){return ['inst','part','next','partn'].includes(k)||/^(?:ab:)?p[kn]:/.test(k)}
+S.hasOffline=async function(){return !!inst||(await keys()).some(downloadKey)};
+S.removeOffline=async function(){
+ if(busy||S.upg||removingOffline)throw new Error('請等下載或更新完成後再試');
+ removingOffline=true;
+ try{
+  var copies=[];
+  if(S.quota&&S.dump){
+   for(var n of ['S','D']){
+    var d=S.dump(n);
+    if(Object.keys(d).length)copies.push(['live:'+n,{t:Date.now(),d:d,q:1}]);
+   }
+  }
+  // 離線包和中斷的更新一起移除，必要的存檔備份在釋出空間的同一次交易寫入。
+  await putAll(copies,true);
+  inst=null;S.nv=null;
+  location.reload();
+ }catch(e){removingOffline=false;throw e}
+};
 function clearAssets(){
  S.B.forEach(function(_,u){URL.revokeObjectURL(u)});
  S.B.clear();S.urls=[];S.furls=[];S.bins={};S.hp={};S.app=null;
@@ -271,7 +299,7 @@ async function plan(){var V=await ver(),L=V.files.filter(function(f){return!f.x|
  var nx=await get('next'),rd=!!nx&&nx.inst.build===V.build&&L.every(function(f){return nx.inst.files[f.n]===f.h}),part=await get('partn')||{},have=new Set(await keys()),need=rd?[]:ch.filter(function(f){return!(part[f.n]===f.h&&hasAsset(have,'pn:',f.n))});
  return{v:V.v,build:V.build,L:L,ch:ch,need:need,part:part,rd:rd,sz:need.reduce(function(a,f){return a+f.s},0)}}
 S.check=async function(say){
- if(S.chk||(!inst&&!onlineManifest)||S.upg)return;
+ if(S.chk||(!inst&&!onlineManifest)||S.upg||removingOffline)return;
  S.chk=1;
  try{
   var p;
@@ -282,7 +310,7 @@ S.check=async function(say){
  }catch(e){if(say)say(navigator.onLine===false?'現在沒有網路':'檢查不到：'+(e.message||e))}
  finally{S.chk=0}
 };
-S.doUpd=async function(say){if(S.upg||!inst)return;S.upg=1;var n=0,sh=function(m,k){S.upT=m;S.upK=k||0;bar();say&&say(m)};sh('更新中…');
+S.doUpd=async function(say){if(S.upg||!inst||removingOffline)return;S.upg=1;var n=0,sh=function(m,k){S.upT=m;S.upK=k||0;bar();say&&say(m)};sh('更新中…');
  try{var p=await plan();if(!p){S.nv=null;S.upg=0;S.upT='';bar();say&&say('已經是最新版');return}S.nv=p;
   if(!p.rd){await batch(p.need,'pn:',p.part,function(k){n+=k;var q=Math.max(0,Math.min(1,n/(p.sz||1)));sh('更新中 '+Math.floor(q*99)+'%',q)});var fl={};p.L.forEach(function(f){fl[f.n]=f.h});await putAll([['next',{inst:{build:p.build,files:fl,t:Date.now()},ch:p.ch.map(function(f){return f.n})}],['partn',undefined]])}
   sh('重新開啟中…',1);try{if(S.story&&S.story.st&&S.story.saveAll)S.story.saveAll()}catch(_){}await wait(300);location.reload()
@@ -339,7 +367,7 @@ S.getPack=async function(n){
  var v=onlineManifest||await ver(),f=v.files.find(function(f){return f.x===n});
  if(!f||!S.online&&!inst)return null;
  var b=await dl(f);
- if(inst&&!S.online){
+ if(inst&&!S.online&&!removingOffline){
   var next=Object.assign({},inst,{files:Object.assign({},inst.files)});
   next.files[f.n]=f.h;
   await writeAsset('pk:',f.n,b,[['inst',next]]);inst=next;
@@ -349,17 +377,23 @@ S.getPack=async function(n){
 /* ── 第一次的畫面 ── */
 var bip=null,app=function(){try{return W.matchMedia('(display-mode: fullscreen)').matches||W.matchMedia('(display-mode: standalone)').matches||navigator.standalone}catch(_){return false}},SB=/SamsungBrowser/.test(navigator.userAgent),IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 W.addEventListener('beforeinstallprompt',function(e){e.preventDefault();bip=e;step()});W.addEventListener('appinstalled',function(){S.insd=1;bip=null;step()});
-function step(){if(!S.setup)return;var a=app()||S.insd;$('b1').hidden=$('b4').hidden=!!inst;$('b3').hidden=!inst;$('s2').className='st'+(a?' ok':inst?' do':'');$('b2').hidden=a||!bip;$('t2').textContent=a?(app()?'✔ 已經安裝好了。':'✔ 安裝好了，之後從桌面的圖示打開。'):bip?'按下面的按鈕，桌面上就會多一個圖示，打開就是全螢幕。':IOS?'在 Safari 的「分享」選單選「加入主畫面」。離線遊玩前，先把遊戲下載好。':SB?'點右下角的選單「≡」→「新增頁面至」→「主畫面」。網址列旁邊如果有往下的箭頭，直接點它也可以。':'點瀏覽器右上角的選單「⋮」→「加到主畫面」或「安裝應用程式」。'}
+function step(){if(!S.setup)return;var a=app()||S.insd;$('b1').hidden=$('b4').hidden=!!inst;$('b3').hidden=!inst;$('s2').className='st'+(a?' ok':inst?' do':'');$('b2').hidden=a||!bip;$('t2').textContent=a?(app()?'✔ 已經安裝好了。':'✔ 安裝好了，之後從桌面的圖示打開。'):bip?'按下面的按鈕，桌面上就會多一個圖示，打開就是全螢幕。':IOS?'在 Safari 的「分享」選單選「加入主畫面」。離線遊玩前，先把遊戲下載好。':SB?'點右下角的選單「≡」→「新增頁面至」→「主畫面」。網址列旁邊如果有往下的箭頭，直接點它也可以。':'點瀏覽器右上角的選單「⋮」→「加到主畫面」或「安裝應用程式」。';
+ S.hasOffline().then(function(on){if(S.setup)$('b5').hidden=!on||busy});
+}
 function setup(msg){
  S.setup=1;$('bt').classList.remove('on');$('su').classList.add('on');
  $('t1').textContent=msg||'首次需載入約 167 MB，建議連 Wi-Fi。要離線玩，可以先下載離線版。';step();
 }
 $('b2').onclick=async function(){if(!bip)return;var e=bip;e.prompt();try{var c=await e.userChoice;if(c.outcome==='accepted')S.insd=1}catch(_){}bip=null;step()};
-$('b3').onclick=function(){start()};
-var busy=false;
+$('b3').onclick=function(){if(!removingOffline)start()};
+$('b5').onclick=async function(){
+ if(busy||removingOffline||!W.confirm('移除離線下載？這支手機的存檔會保留。'))return;
+ try{await S.removeOffline()}
+ catch(e){$('t1').textContent='離線檔案暫時無法移除，請再試一次。'}
+};
 async function beginDownload(online){
- if(busy)return;
- busy=true;$('b1').disabled=$('b4').disabled=true;$('pb').hidden=false;
+ if(busy||removingOffline)return;
+ busy=true;$('b1').disabled=$('b4').disabled=true;$('b5').hidden=true;$('pb').hidden=false;
  var lock=null;
  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(busy)lock=l;else l.release().catch(function(){})}).catch(function(){})}catch(_){}
  try{
