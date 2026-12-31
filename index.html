@@ -220,11 +220,12 @@ async function start(){
 }
 /* ── 下載 ── */
 var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})},hex=function(a){return Array.from(new Uint8Array(a)).map(function(x){return(x<16?'0':'')+x.toString(16)}).join('')};
-async function dl(f,pg){
+/* 連線遊玩不存離線檔：讓瀏覽器自己的快取留一份，下次開啟才不用整包重抓（網址帶檔案指紋，不會拿到舊的） */
+async function dl(f,pg,online){
  for(var k=0;;k++){
   var n=0;
   try{
-   var r=await fetch(f.n+'?'+f.h,{cache:'no-store'});
+   var r=await fetch(f.n+'?'+f.h,{cache:online?(k?'reload':'force-cache'):'no-store'});
    if(!r.ok)throw new Error(f.n+' '+r.status);
    var b;
    if(r.body&&typeof r.body.getReader==='function'){
@@ -287,7 +288,7 @@ async function playOnline(){
  try{
   for(var file of files){
    var data=part[file.n]===file.h&&hasAsset(index,'pk:',file.n)?await readAsset('pk:',file.n):null;
-   if(dataSize(data)===file.s)progress(file.s);else data=await dl(file,progress);
+   if(dataSize(data)===file.s)progress(file.s);else data=await dl(file,progress,true);
    await take(file.n,data);
   }
   onlineManifest=v;S.online=true;launch(v.build);
@@ -366,7 +367,7 @@ async function swap(){
 S.getPack=async function(n){
  var v=onlineManifest||await ver(),f=v.files.find(function(f){return f.x===n});
  if(!f||!S.online&&!inst)return null;
- var b=await dl(f);
+ var b=await dl(f,null,!!S.online);
  if(inst&&!S.online&&!removingOffline){
   var next=Object.assign({},inst,{files:Object.assign({},inst.files)});
   next.files[f.n]=f.h;
